@@ -1,9 +1,7 @@
-const { ChatOllama } = require("@langchain/ollama");
-const { ChatOpenAI } = require("@langchain/OpenAI");
-const { logger } = require("../utils/logger");
+// const vscode = require('vscode');
+const { ChatOpenAI } = require("@langchain/openai");
 const { LLMType } = require("./agentState");
-const vscode = require('vscode');
-const fetch = require('node-fetch');
+// const { ChatOllama } = require("@langchain/ollama");
 
 const LLMFactory = {
     createLLM: async function (llmType, modelName, apiKey) {
@@ -37,7 +35,7 @@ const LLMFactory = {
 
 module.exports = { LLMFactory };
 
-
+/*
 async function initializeOllamaModel(modelName) {
     try {
         // 1. Verifica se Ollama è attivo
@@ -79,3 +77,4 @@ async function initializeOllamaModel(modelName) {
         return null;
     }
 }
+*/
