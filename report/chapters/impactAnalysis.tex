@@ -22,6 +22,29 @@ Il Candidate Impact Set è stato individuato analizzando tutti gli artefatti che
 
 \section{Impact Analysis CR-01}\label{sec:ImpactAnalysisCR01}
 \section{Impact Analysis CR-02}\label{sec:ImpactAnalysisCR02}
+\begin{sloppypar}
+    \noindent \textbf{Starting Impact Set}: L'artefatto \texttt{tomCommand.js} sarà impattato in due punti. La funzione \texttt{getQuizHtml}, che genera l'HTML del questionario mostrato nel Webview Panel, sarà modificata per suddividere il questionario in passi, aggiungere l'indicatore di avanzamento e le descrizioni delle opzioni. La funzione \texttt{runTomQuiz}, che crea il Webview Panel e salva le risposte nel contesto del tool alla ricezione del messaggio di submit, sarà modificata per accettare il salvataggio solo a questionario completato.
+
+    \[SIS = \{\texttt{tomCommand.js}\}, \quad |SIS| = 1\]
+    \vspace{2.5mm}
+
+    \noindent \textbf{Candidate Impact Set}: L'artefatto \texttt{tomCommand.js} non presenta relazioni di dipendenza con altri artefatti interni al progetto, ad eccezione della dipendenza dalla libreria esterna \texttt{vscode}. Tuttavia, è utilizzato direttamente da altri due artefatti: \texttt{extension.js} ed \texttt{explainCodeCommand.js}.
+
+    Tra questi, \texttt{explainCodeCommand.js} è l'unico candidato effettivo all'impatto. Infatti, tale artefatto invoca la funzione \texttt{runTomQuiz()} quando il profilo dell'utente non risulta configurato e utilizza successivamente le risposte memorizzate nel \texttt{globalState} per costruire la stringa \texttt{userMindString}, fornita al LLM. L'introduzione di controlli sulle risposte mancanti richiede di verificare che il profilo sia completo prima di procedere con la generazione delle spiegazioni, evitando la presenza di valori \texttt{N/A} nel prompt.
+
+    Per quanto riguarda \texttt{extension.js}, anche se importa e utilizza la funzione \texttt{runTomQuiz()} per registrare il comando \texttt{tars.tom}, non è necessario modificarlo, poichè le modifiche necessarie non cambiano l'interfaccia pubblica della funzione e neanche le modalità di registrazione del comando.
+
+    Per quanto riguarda gli artefatti della componente LangGraph Agent non sonno necessarie modifiche, perchè il profilo dell'utente continuerà ad essere inviato all'agente con la stessa struttura.
+
+    \vspace{2mm}
+
+    \[CIS \setminus SIS = \{\texttt{explainCodeCommand.js}\},
+        \quad |CIS \setminus SIS| = 1\]
+    \vspace{2mm}
+
+    \[CIS = \{\texttt{tomCommand.js}, \texttt{explainCodeCommand.js}\},
+        \quad |CIS| = 2\]
+\end{sloppypar}
 
 \section{Impact Analysis CR-03}\label{sec:ImpactAnalysisCR03}
 \noindent \textbf{Starting Impact Set}: Gli artefatti LLMFactory.js ed agentState.js necessitano modifiche per supportare le nuove classi di LLMs.
