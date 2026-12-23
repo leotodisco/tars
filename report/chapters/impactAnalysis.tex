@@ -1,0 +1,90 @@
+\chapter{Impact Analysis}\label{ch:impactanalysis}
+\section{Definizioni}\label{sec:ImpactAnalysisDef}
+Nell'ambito di questa impact analysis, con il termine \textbf{artefatto} (o componente) indichiamo ciascun elemento del progetto individuato dai seguenti pattern: \texttt{src/**}, \texttt{test/**}, \texttt{extension.js}, \texttt{package.json}, \texttt{README.md}.
+
+Considerata una change request, denominiamo \textbf{Starting Impact Set} (SIS) l'insieme iniziale di componenti che si presume siano interessati dalla change request.
+Con \textbf{Candidate Impact Set} (CIS) denominiamo l'insieme delle componenti che, secondo un determinato approccio adottato nell'impact analysis, si ritiene
+siano probabilmente interessati da tale impatto.
+% TODO: Definire (1) Discovered, (2) Actual e (3) False Positive Impact Set
+La simbologia $CIS{\setminus}SIS$ indica gli elementi del Candidate Impact Set che non fanno parte dello Starting Impact Set.
+Sia $S$ uno dei suddetti insiemi; con la notazione $|S|$ denotiamo la cardinalità di S, ovvero il numero di artefatti contenuti in $S$.
+
+\section{Criteri di individuazione del SIS e del CIS}\label{sec:CriteriIndividuazioneSIS}
+Per ogni change request, lo Starting Impact Set sarà individuato analizzando la change request stessa.
+Per guidarci nell'individuazione del CIS, invece, è stata realizzata una matrice di relazione con indicatori di distanza.
+Sulle colonne della matrice sono riportate le relazioni di tipo fan-in, mentre sulle righe quelle di tipo fan-out.
+Un artefatto $a$ è in relazione con un artefatto $b$ con distanza $d$ uguale a 1 se $a$ importa o è importato da $b$: in questo caso di parla di impatto diretto.
+Se due artefatti sono in relazione con una distanza maggiore di 1, si parla di impatto indiretto: ad esempio, se $a$ importa $b$ e $b$ importa $c$, diremo che $a$ è in relazione con $c$ con distanza $d=2$.
+% TODO: Finire questa parte dopo aver chiesto al professore
+Il Candidate Impact Set è stato individuato analizzando tutti gli artefatti che sono in relazione con quelli dello Starting Impact Set.
+
+\input{tables/RelationshipsMatrix}
+
+\section{Impact Analysis CR-01}\label{sec:ImpactAnalysisCR01}
+\section{Impact Analysis CR-02}\label{sec:ImpactAnalysisCR02}
+\begin{sloppypar}
+    \noindent \textbf{Starting Impact Set}: L'artefatto \texttt{tomCommand.js} sarà impattato in due punti. La funzione \texttt{getQuizHtml}, che genera l'HTML del questionario mostrato nel Webview Panel, sarà modificata per suddividere il questionario in passi, aggiungere l'indicatore di avanzamento e le descrizioni delle opzioni. La funzione \texttt{runTomQuiz}, che crea il Webview Panel e salva le risposte nel contesto del tool alla ricezione del messaggio di submit, sarà modificata per accettare il salvataggio solo a questionario completato.
+
+    \[SIS = \{\texttt{tomCommand.js}\}, \quad |SIS| = 1\]
+    \vspace{2.5mm}
+
+    \noindent \textbf{Candidate Impact Set}: L'artefatto \texttt{tomCommand.js} non presenta relazioni di dipendenza con altri artefatti interni al progetto, ad eccezione della dipendenza dalla libreria esterna \texttt{vscode}. Tuttavia, è utilizzato direttamente da altri due artefatti: \texttt{extension.js} ed \texttt{explainCodeCommand.js}.
+
+    Tra questi, \texttt{explainCodeCommand.js} è l'unico candidato effettivo all'impatto. Infatti, tale artefatto invoca la funzione \texttt{runTomQuiz()} quando il profilo dell'utente non risulta configurato e utilizza successivamente le risposte memorizzate nel \texttt{globalState} per costruire la stringa \texttt{userMindString}, fornita al LLM. L'introduzione di controlli sulle risposte mancanti richiede di verificare che il profilo sia completo prima di procedere con la generazione delle spiegazioni, evitando la presenza di valori \texttt{N/A} nel prompt.
+
+    Per quanto riguarda \texttt{extension.js}, anche se importa e utilizza la funzione \texttt{runTomQuiz()} per registrare il comando \texttt{tars.tom}, non è necessario modificarlo, poichè le modifiche necessarie non cambiano l'interfaccia pubblica della funzione e neanche le modalità di registrazione del comando.
+
+    Per quanto riguarda gli artefatti della componente LangGraph Agent non sonno necessarie modifiche, perchè il profilo dell'utente continuerà ad essere inviato all'agente con la stessa struttura.
+
+    \vspace{2mm}
+
+    \[CIS \setminus SIS = \{\texttt{explainCodeCommand.js}\},
+        \quad |CIS \setminus SIS| = 1\]
+    \vspace{2mm}
+
+    \[CIS = \{\texttt{tomCommand.js}, \texttt{explainCodeCommand.js}\},
+        \quad |CIS| = 2\]
+\end{sloppypar}
+
+\section{Impact Analysis CR-03}\label{sec:ImpactAnalysisCR03}
+\noindent \textbf{Starting Impact Set}: Gli artefatti LLMFactory.js ed agentState.js necessitano modifiche per supportare le nuove classi di LLMs.
+
+L'artefatto agent.js al momento instanzia localmente il client ChatOpenAI; va pertanto modificato affinché sfrutti la LLMFactory.
+
+L'artefatto README.md, che al momento accenna solo ai modelli di OpenAI, va aggiornato affinché informi l'utente che il tool può interfacciarsi anche con nuove famiglie di modelli.
+
+
+
+\section{Impact Analysis CR-04}\label{sec:ImpactAnalysisCR04}
+\section{Impact Analysis CR-05}\label{sec:ImpactAnalysisCR05}
+\begin{sloppypar}
+\noindent \textbf{Starting Impact Set}: L'artefatto \texttt{extension.js} sarà impattato per aggiungere il supporto per lo Status Bar Item e l'Activity Bar Item.
+
+L'artefatto \texttt{package.json} sarà impattato per rinominare i comandi del tool, affinché siano più esplicativi riguardo la loro funzione.
+
+La componente \textit{LangGraph Agent} subirà modifiche necessarie al salvataggio delle statistiche di utilizzo dei modelli dopo ogni richiesta, i.e., numero di chiamate e di token utilizzati per singolo modello, numero di chiamate all'agente che spiega il codice.
+Gli artefatti maggiormente impattati da questa modifica saranno \texttt{agent.js} e \texttt{llmFactory.js}.
+
+Infine, anche l'artefatto \texttt{README.md} sarà modificato per inserire una sezione che spieghi all'utente come utilizzare lo Status Bar Item per commentare il codice e che può accedere alla nuova dashboard tramite un Activity Bar Item. \vspace{2mm}
+
+$SIS$ = \{\texttt{extension.js}, \texttt{package.json}, \texttt{agent.js}, \texttt{llmFactory.js}, \texttt{README.md}\}, $|SIS| = 5$ \vspace{2.5mm}
+
+\noindent \textbf{Candidate Impact Set}: L'artefatto `extension.js` non ha relazioni di tipo fan-out con nessun altro artefatto, mentre dipende direttamente dai sei artefatti \texttt{src/commands/*Command.js}, da \texttt{vectorRetriever.js} e da \texttt{vectorStore.js}.
+% TODO: Chiedere al prof se si possono fare assunzioni di questo tipo
+È improbabile che queste ultime due componenti, relative al database RAG, vengano impattate.
+Tra gli altri sei artefatti, quelli che riteniamo maggiormente candidati per un impatto sono \texttt{explainCodeCommand.js}, \texttt{helpCommand.js}, \texttt{configureTarsCommand.js} e \texttt{tomCommand.js}: il primo, per via dello Status Bar Item; il secondo, perché potrebbe essere aggiunta una spiegazione delle due nuove funzionalità; il terzo e il quarto per via dei bottoni nella dashboard che consentono di modificare o svuotare la configurazione e la user mind.
+
+Le dipendenze transitive di distanza $d{=}2$ da \texttt{extension.js} sono \texttt{agent.js} (già presente nel SIS), \texttt{agentState.js}, \texttt{cache.js}, \texttt{constructsRetriever.js}, \texttt{extensionUtils.js}, \texttt{embeddingsModel.js}.
+Tra questi artefatti, solo \texttt{agentState.js} si considera un candidato all'impatto.
+Infine, altre dipendenze transitive di distanza $d{=}3$  sono \texttt{agentUtils.js} e \texttt{logger.js}, ma consideriamo solo la prima candidata all'impatto.
+
+Gli altri due artefatti del SIS, i.e., \texttt{llmFactory.js} ed \texttt{agent.js}, hanno relazioni con artefatti già menzionati nell'ambito dell'analisi di \texttt{extension.js}. \vspace{2mm}
+
+$CIS{\setminus}SIS$ = \{\texttt{explainCodeCommand.js}, \texttt{helpCommand.js}, \texttt{configureTarsCommand.js}, \texttt{tomCommand.js}, \texttt{agentState.js}, \texttt{agentUtils.js}\}, $|CIS{\setminus}SIS| = 6$ \vspace{2mm}
+
+$CIS$ = \{\texttt{extension.js}, \texttt{package.json}, \texttt{agent.js}, \texttt{llmFactory.js}, \texttt{README.md}, \texttt{explainCodeCommand.js}, \texttt{helpCommand.js}, \texttt{configureTarsCommand.js}, \texttt{tomCommand.js}, \texttt{agentState.js}, \texttt{agentUtils.js}\}, $|CIS| = 11$
+\end{sloppypar}
+
+
+
+

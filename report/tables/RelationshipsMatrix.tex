@@ -1,0 +1,49 @@
+\setlength{\arrayrulewidth}{0.3pt}
+\arrayrulecolor{black!60}
+
+% --- Colonne dati strette e centrate ---
+\newcolumntype{C}{>{\centering\arraybackslash}p{0.5cm}}
+
+% --- Cella vuota e cella diagonale (cambia colore o contenuto a piacere) ---
+\newcommand{\z}{}
+\newcommand{\dg}{\cellcolor{black!10}}
+
+% --- Intestazione di colonna ruotata ---
+\newcommand{\h}[1]{\rotatebox{90}{#1}}
+
+
+\begin{table}[H]
+  \centering
+  \caption{Matrice delle relazioni con distanze}
+  \label{tab:matrice-relazione}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{|r|*{18}{C|}}
+    \hline
+    \makecell[r]{\textbf{fan-out relation} $\rightarrow$ \\ \textbf{fan-in relation} $\downarrow$}
+    & \h{extension} & \h{agent} & \h{agentUtils} & \h{agentState} & \h{llmFactory}
+    & \h{configureTarsCommand} & \h{explainCodeCommand} & \h{helpCommand}
+    & \h{indexProjectDocumentsCommand} & \h{toggleDecorationsCommand}
+    & \h{tomCommand} & \h{cache} & \h{constructsRetriever} & \h{extensionUtils}
+    & \h{logger} & \h{embeddingsModel} & \h{vectorRetriever} & \h{vectorStore} \\
+    \hline
+    extension & \dg & 2 & 3 & 2 & 3 & 1 & 1 & 1 & 1 & 1 & 1 & 2 & 2 & 2 & 3 & 2 & 1 & 1 \\ \hline
+    agent & \z & \dg & 1 & 1 & 1 & \z & \z & \z & \z & \z & \z & \z & \z & \z & 1 & \z & \z & \z \\ \hline
+    agentUtils & \z & \z & \dg & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z \\ \hline
+    agentState & \z & \z & \z & \dg & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z \\ \hline
+    llmFactory & \z & \z & \z & 1 & \dg & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z \\ \hline
+    configureTarsCommand & \z & \z & \z & \z & \z & \dg & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z \\ \hline
+    explainCodeCommand & \z & 1 & 2 & 1 & 2 & 1 & \dg & \z & \z & 1 & 1 & 1 & 1 & 1 & 2 & 3 & 1 & 2 \\ \hline
+    helpCommand & \z & \z & \z & \z & \z & \z & \z & \dg & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z \\ \hline
+    indexProjectDocumentsCommand & \z & \z & \z & \z & \z & \z & \z & \z & \dg & \z & \z & \z & \z & \z & \z & 2 & \z & 1 \\ \hline
+    toggleDecorationsCommand & \z & \z & \z & \z & \z & \z & \z & \z & \z & \dg & \z & \z & \z & 1 & \z & \z & \z & \z \\ \hline
+    tomCommand & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z & \dg & \z & \z & \z & \z & \z & \z & \z \\ \hline
+    cache & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z & \dg & \z & \z & \z & \z & \z & \z \\ \hline
+    constructsRetriever & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z & \dg & \z & 1 & \z & \z & \z \\ \hline
+    extensionUtils & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z & \dg & \z & \z & \z & \z \\ \hline
+    logger & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z & \dg & \z & \z & \z \\ \hline
+    embeddingsModel & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z & \dg & \z & \z \\ \hline
+    vectorRetriever & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z & 2 & \dg & 1 \\ \hline
+    vectorStore & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z & \z & 1 & \z & \dg \\ \hline
+  \end{tabular}%
+  }
+\end{table}
